@@ -1,0 +1,43 @@
+{
+  "name": "assistant",
+  "description": "Piecework's one assistant: turns free text into to-dos and logs focus, and loads skills for research, slides, documents, diagrams, inbox triage and daily updates.",
+  "instruction": { "$file": "instruction.md" },
+  // toolsets: BROWSER CONNECTORS MEMORY MESSAGING POD SKILLS SPEECH SUBAGENTS TODO USER_INTERACTION VIEW_IMAGE WAIT WEB_SEARCH WORKSPACE_CLI
+  "toolsets": ["WEB_SEARCH", "WORKSPACE_CLI", "BROWSER", "MEMORY"],   // SKILLS and USER_INTERACTION are always on; CONNECTORS come from the grants below
+  "visibility": "POD",   // PERSONAL | POD | PUBLIC | RESTRICTED
+  // agent_runtime omitted -> the system runtime profile (system:lemma). Add it to pin a specific model.
+  // Structured I/O. With an output_schema the agent must answer in that shape,
+  // which is what lets a workflow read named fields off its result.
+  // "input_schema": { "type": "object", "properties": { } },
+  // "output_schema": { "type": "object", "properties": { } },
+  // "metadata": { },     // free-form; yours to read, the platform ignores it
+  // Zero access by default. This EMPTY list means "holds nothing" — on import it
+  // REPLACES the agent's grants, so delete the whole "permissions" key if you are
+  // re-authoring an agent whose live grants you want left alone.
+  // Add grants here or with: lemma agents grant assistant items:read
+  "permissions": { "grants": [
+    {
+      "resource_type": "datastore_table",
+      "resource_name": "tasks",
+      "permission_ids": [
+        "datastore.table.read",
+        "datastore.record.read",
+        "datastore.record.write"
+      ]
+    },
+    {
+      "resource_type": "datastore_table",
+      "resource_name": "focus_logs",
+      "permission_ids": [
+        "datastore.table.read",
+        "datastore.record.read",
+        "datastore.record.write"
+      ]
+    }
+    ,
+    { "resource_type": "datastore_table", "resource_name": "jobs", "permission_ids": ["datastore.table.read", "datastore.record.read"] },
+    { "resource_type": "datastore_table", "resource_name": "profile", "permission_ids": ["datastore.table.read", "datastore.record.read"] },
+    { "resource_type": "connector", "resource_name": "gmail", "permission_ids": ["connector.use"] },
+    { "resource_type": "connector", "resource_name": "outlook", "permission_ids": ["connector.use"] }
+  ] }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "checker",
+  "description": "Reads a research draft against its evidence ledger and returns a fix list: unsupported claims, wrong numbers, missing angles.",
+  "instruction": { "$file": "instruction.md" },
+  "toolsets": ["WEB_SEARCH"],
+  "visibility": "POD"
+}

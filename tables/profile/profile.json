@@ -1,0 +1,9 @@
+{
+  "name": "profile",
+  "primary_key_column": "id",
+  "enable_rls": true,
+  "visibility": "POD",
+  "columns": [
+    { "name": "snapshot", "type": "JSON" }
+  ]
+}

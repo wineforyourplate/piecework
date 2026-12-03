@@ -1,0 +1,515 @@
+@import 'tailwindcss';
+
+/* Piecework: soft paper, plum ink, pastel task colours, gallery serif for the art.
+   See DESIGN.md. */
+
+@theme {
+  --color-paper: #fbf7f2;
+  --color-card: #ffffff;
+  --color-sunk: #f3ede5;
+  --color-ink: #2a2233;
+  --color-ink-2: #5f566b;
+  --color-ink-3: #948aa0;
+  --color-line: #ebe3d9;
+  --color-line-2: #ddd2c4;
+  --color-plum: #6b4fd8;
+  --color-plum-press: #5839c4;
+  --color-plum-tint: #ece6ff;
+  --color-night: #1f1a26;
+  --color-wall: #2b2530;
+  --color-gold: #c9a45c;
+
+  /* task palette: bg is the block, fg is text/icon on it */
+  --color-lav: #dcd3ff;     --color-lav-fg: #4a3699;
+  --color-peach: #ffd9c2;   --color-peach-fg: #8a3f14;
+  --color-mint: #c9eedb;    --color-mint-fg: #1e6544;
+  --color-sky: #cfe6ff;     --color-sky-fg: #1f5491;
+  --color-butter: #fff0b8;  --color-butter-fg: #6f5800;
+  --color-rose: #ffd3dd;    --color-rose-fg: #962744;
+  --color-sage: #dfe8cf;    --color-sage-fg: #4a5d22;
+
+  --font-sans: 'Nunito', ui-rounded, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-art: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2.5px solid var(--color-plum); outline-offset: 2px; border-radius: 10px; }
+  button { cursor: pointer; font: inherit; color: inherit; }
+  input, textarea, select { font: inherit; color: inherit; }
+  ::selection { background: var(--color-plum-tint); }
+}
+
+.font-art { font-family: var(--font-art); }
+
+/* ---- Type themes ------------------------------------------------------------
+   Each theme sets the two families and remaps Tailwind's weight scale, so the
+   hierarchy comes from size and colour first, and weight only marks the few
+   things that must win (titles, numbers). Pick one in Settings → Type. */
+
+/* Calm (default): Figtree for the interface, Fraunces for headings and art. */
+:root[data-type='calm'] {
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-art: 'Fraunces', Georgia, serif;
+  --font-weight-black: 650;
+  --font-weight-extrabold: 600;
+  --font-weight-bold: 550;
+  --font-weight-semibold: 500;
+  --font-weight-medium: 450;
+}
+
+/* Editorial: Instrument Sans with Instrument Serif, a single-weight serif, so headings lean on size. */
+:root[data-type='editorial'] {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-art: 'Instrument Serif', Georgia, serif;
+  --font-weight-black: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-bold: 550;
+  --font-weight-semibold: 500;
+  --font-weight-medium: 450;
+}
+:root[data-type='editorial'] .font-art { font-weight: 400 !important; font-synthesis: none; letter-spacing: -0.01em; }
+:root[data-type='editorial'] h1.font-art { font-size: 1.12em; }
+
+/* Rounded: the original Nunito, one step lighter all round. */
+:root[data-type='rounded'] {
+  --font-sans: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-art: 'Fraunces', Georgia, serif;
+  --font-weight-black: 800;
+  --font-weight-extrabold: 700;
+  --font-weight-bold: 650;
+  --font-weight-semibold: 600;
+  --font-weight-medium: 500;
+}
+
+/* Secondary lines read lighter in every theme */
+:root[data-type] .text-ink-3 { font-weight: min(500, var(--font-weight-semibold)); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Soft press for every tappable surface */
+.press { transition: transform 160ms cubic-bezier(.3,.7,.4,1), box-shadow 160ms; -webkit-tap-highlight-color: transparent; }
+.press:active { transform: scale(.97); }
+
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0;
+  color: var(--color-ink); font-weight: var(--font-weight-bold, 700); font-size: 16px;
+}
+/* Primary buttons are frosted glass pills, the same family as the navbar and Add task
+   (rules live with .pw-glass-btn below). */
+.btn-soft {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
+  background: var(--color-sunk); color: var(--color-ink); font-weight: var(--font-weight-semibold, 600);
+}
+.btn-soft:hover { background: #ece4d9; }
+
+.card { background: var(--color-card); border-radius: 24px; box-shadow: 0 1px 0 rgb(42 34 51 / .04), 0 8px 24px -14px rgb(42 34 51 / .18); }
+
+/* the piece that is coming into focus this minute */
+@keyframes trace { to { stroke-dashoffset: -40; } }
+.piece-live { stroke-dasharray: 10 10; animation: trace 1.6s linear infinite; }
+@keyframes settle { 0% { opacity: 0; transform: scale(1.08); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.06); opacity: 1 } 100% { transform: scale(1) } }
+.pop { animation: pop 320ms cubic-bezier(.3,.7,.4,1) both; }
+
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes breathe { 0%,100% { transform: scale(.82) } 50% { transform: scale(1) } }
+
+/* ---- Liquid glass navbar (vendored in components/ui, restyled here) ----
+   Three-part selectors so they beat the component's own injected styles. */
+.nimbus-nav.pw-nav[data-tone] {
+  --n-tint: rgba(251, 247, 242, .62);
+  --n-fg: var(--color-ink);
+  --n-fg-soft: rgba(42, 34, 51, .55);
+  --n-rim: rgba(255, 255, 255, .9);
+  font-family: var(--font-sans);
+}
+.nimbus-nav.pw-nav-dark[data-tone] {
+  --n-tint: rgba(31, 26, 38, .55);
+  --n-fg: #fbf7f2;
+  --n-fg-soft: rgba(251, 247, 242, .62);
+  --n-rim: rgba(255, 255, 255, .28);
+}
+.nimbus-nav.pw-nav[data-tone] .nimbus-item { font-weight: var(--font-weight-semibold, 600); font-size: 14.5px; }
+.nimbus-nav.pw-nav[data-tone] .nimbus-item:focus-visible { outline-color: var(--color-plum); }
+.nimbus-nav.pw-nav[data-tone] .nimbus-glass {
+  box-shadow: inset 0 1px 1px var(--n-rim), inset 0 0 0 1px rgba(255,255,255,.35), 0 14px 34px -14px rgba(42,34,51,.45), 0 2px 6px rgba(42,34,51,.08);
+}
+
+/* hide scrollbars on chip rows */
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ---- Ask: the assistant pill (bottom right) and its chat panel ---------------
+   Phones: the pill sits just above the glass navbar, clear of the centred
+   timer pill. Wide screens: bottom-right corner, level with the navbar. */
+.pw-ask-pill {
+  right: 14px;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 76px);
+  height: 42px;
+  padding: 0 16px 0 9px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 14.5px;
+  font-weight: var(--font-weight-semibold, 600);
+  box-shadow: 0 0 0 1px var(--color-line-2), 0 8px 24px rgb(42 34 51 / .10);
+  animation: pop 220ms cubic-bezier(.3,.7,.4,1);
+}
+.pw-ask-pill:hover { box-shadow: 0 0 0 1px var(--color-line-2), 0 12px 30px rgb(42 34 51 / .16); }
+.pw-ask-pill-dark { box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 10px 28px rgb(0 0 0 / .35); }
+@media (min-width: 1024px) {
+  .pw-ask-pill { right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+
+.pw-ask-panel {
+  left: 8px;
+  right: 8px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  height: min(560px, calc(100dvh - 72px));
+  border-radius: 24px;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-line-2), 0 24px 60px -12px rgb(42 34 51 / .35);
+  animation: ask-rise 200ms cubic-bezier(.3,.7,.4,1);
+}
+@media (min-width: 640px) {
+  .pw-ask-panel { left: auto; right: 24px; bottom: 24px; width: 390px; height: min(580px, calc(100dvh - 48px)); }
+}
+@keyframes ask-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.pw-dot { animation: ask-dot 1s ease-in-out infinite; }
+
+/* Selected fill (picked day, active chips, done ticks): a plain black pill.
+   Kept simple on purpose; liquid glass is for the navbar. */
+.pw-ink-glass {
+  color: #fff;
+  background: var(--color-ink);
+}
+.pw-ink-glass::before {
+  inset: 0;
+  padding: 2.5px;
+  background: linear-gradient(150deg, rgb(255 255 255 / .8) 0%, rgb(255 255 255 / .16) 24%, rgb(26 20 34 / .62) 46%, rgb(26 20 34 / .62) 58%, rgb(255 255 255 / .12) 78%, rgb(255 255 255 / .55) 100%);
+  -webkit-backdrop-filter: blur(3px) saturate(2.2) brightness(1.3);
+  backdrop-filter: blur(3px) saturate(2.2) brightness(1.3);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.pw-ink-glass::after {
+  inset: 2.5px;
+  background:
+    radial-gradient(70% 38% at 50% -6%, rgb(255 255 255 / .2), transparent 72%),
+    radial-gradient(85% 55% at 50% 112%, rgb(168 140 255 / .22), transparent 70%),
+    linear-gradient(180deg, #2f2739 0%, #1b1521 60%, #150f1a 100%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / .38),
+    inset 0 -8px 12px -8px rgb(0 0 0 / .7),
+    inset 0 0 0 .5px rgb(255 255 255 / .1);
+}
+
+/* Soft ink: the quieter selected fill (Today's day strip). Solid dark body, a hairline
+   rim that catches light at the top-left and bottom-right. */
+.pw-ink-soft {
+  color: #fff;
+  isolation: isolate;
+  background: linear-gradient(180deg, #3a3046 0%, #241d2c 58%, #1d1724 100%);
+  box-shadow: inset 0 1px .5px rgb(255 255 255 / .5), inset 0 -1px 1px rgb(255 255 255 / .08), 0 8px 18px -8px rgb(31 26 38 / .7), 0 1px 2px rgb(31 26 38 / .35);
+}
+.pw-ink-soft::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: linear-gradient(150deg, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / .2) 22%, transparent 42%, transparent 64%, rgb(255 255 255 / .2) 84%, rgb(255 255 255 / .55) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Today's week row is the navbar itself: full width, weekday over date */
+.nimbus-nav.pw-days { display: flex; width: 100%; }
+.nimbus-nav.pw-nav.pw-days[data-tone] .nimbus-item {
+  flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px;
+  height: 52px; padding: 0 2px; font-size: 17px; font-weight: var(--font-weight-black, 800);
+}
+.pw-dow { position: relative; font-size: 10.5px; font-weight: var(--font-weight-bold, 700); letter-spacing: .07em; text-transform: uppercase; }
+.pw-dow-today { color: var(--color-plum); }
+.pw-dow-dot { position: absolute; top: 0; right: -7px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .55; }
+
+/* Light pill: the selected day on Today. A white card lifted off the strip, no dark fill. */
+.pw-pill-light {
+  background: rgb(255 255 255 / .96);
+  box-shadow: 0 6px 16px -10px rgb(42 34 51 / .28), 0 1px 2px rgb(42 34 51 / .05);
+}
+/* the pill carries the lift; the day button under it stays flat */
+:root .pw-strip > [aria-selected='true'][data-pick] { box-shadow: none; }
+
+/* The task sheet reads on plain white */
+:root .pw-sheet.pw-sheet-white,
+:root[data-surface] .pw-sheet.pw-sheet-white {
+  background: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Full-screen focus: the navbar hides like the macOS Dock and slides up when you
+   reach the bottom edge or scroll down (FocusFull sets data-full / data-dock). */
+html[data-full] .pw-dock { z-index: 80; transform: translateY(140%); transition: transform .35s cubic-bezier(.3,.7,.4,1); }
+html[data-full][data-dock] .pw-dock { transform: none; }
+html[data-dock] .pw-full-bar { transform: translateY(-84px) !important; }
+
+/* The Focus page sits on near-black, so the painting glows */
+.bg-wall.pw-night, .pw-night .bg-wall, .pw-night { background-color: #0c0a0f; }
+
+/* Glass button (Add task, every primary button): the same frosted pill as the navbar */
+.btn-primary, .pw-glass-btn {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 50px; padding: 0 20px 0 7px; border: 0; border-radius: 999px;
+  color: var(--color-ink); font-size: 16px; font-weight: var(--font-weight-bold, 700);
+  background: rgb(255 255 255 / .55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .95), inset 0 0 0 1px rgb(255 255 255 / .5), 0 14px 34px -14px rgb(42 34 51 / .45), 0 2px 6px rgb(42 34 51 / .08);
+}
+.btn-primary:hover, .pw-glass-btn:hover { background: rgb(255 255 255 / .72); }
+.btn-primary:disabled { opacity: .45; }
+.btn-primary { padding: 0 22px; justify-content: center; }
+
+/* on the dark pages (Focus, Gallery) the glass is smoked, like the navbar's dark tone */
+.bg-wall .btn-primary, .pw-glass-btn-dark {
+  color: #fbf7f2;
+  background: rgb(255 255 255 / .1);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .38), inset 0 0 0 1px rgb(255 255 255 / .12), 0 16px 34px -14px rgb(0 0 0 / .7), 0 2px 6px rgb(0 0 0 / .25);
+}
+.bg-wall .btn-primary:hover, .pw-glass-btn-dark:hover { background: rgb(255 255 255 / .16); }
+.pw-glass-btn-dark .pw-glass-plus { background: var(--color-peach); color: var(--color-ink); }
+
+/* Solid ink button for light cards and sheets that sit on the dark Focus page, where the
+   glass .btn-primary turns see-through (the .bg-wall rule above). */
+.btn-ink {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 50px; padding: 0 22px; border-radius: 999px; border: 0;
+  background: var(--color-ink); color: var(--color-paper);
+  font-size: 16px; font-weight: var(--font-weight-bold, 700); text-align: center;
+  box-shadow: 0 10px 22px -12px rgb(42 34 51 / .6);
+}
+.btn-ink:hover:not(:disabled) { background: #3a3046; }
+.btn-ink:disabled { opacity: .4; }
+
+/* dark frosted surface for cards and round buttons on the dark pages */
+.pw-dark-glass {
+  background: rgb(255 255 255 / .07);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .07), 0 12px 30px -14px rgb(0 0 0 / .6);
+}
+.pw-dark-glass:hover:not(:disabled) { background: rgb(255 255 255 / .11); }
+.pw-glass-plus {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+  background: var(--color-ink); color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 4px 10px -4px rgb(42 34 51 / .6);
+}
+@media (max-width: 639px) { .pw-glass-btn { padding: 0 7px; } }
+@keyframes ask-dot { 0%, 80%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+/* ---- Look: Glass ------------------------------------------------------------
+   The navbar was the only glass on a flat beige page, so it looked pasted on.
+   Glass needs light behind it. Three layers, one recipe:
+   1. Backdrop: paper lit by soft washes of the task palette (fixed, behind all).
+   2. Content stays substantial: task colours are solid, with a top highlight.
+      Cards become frosted paper, so the light shows through a little.
+   3. Chrome is glass, the same recipe as the navbar: the date strip, the view
+      switch, the Ask pill and panel, the timer pill, toasts and the task sheet.
+   'Paper' in Settings → General turns all of this off. */
+:root[data-surface='glass'] {
+  --g-tint: rgb(255 255 255 / .52);
+  --g-tint-strong: rgb(251 247 242 / .9);
+  --g-blur: blur(22px) saturate(170%);
+  --g-rim: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 1px rgb(255 255 255 / .55);
+  --g-lift: 0 14px 34px -16px rgb(42 34 51 / .38), 0 2px 6px rgb(42 34 51 / .06);
+  --g-dark: rgb(31 26 38 / .62);
+}
+:root[data-surface='glass'] body { background: #f8f3ee; }
+:root[data-surface='glass'] body::before {
+  content: '';
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 40% at 6% 4%, rgb(203 188 255 / .95), transparent 70%),
+    radial-gradient(44% 38% at 98% 12%, rgb(255 200 168 / .85), transparent 70%),
+    radial-gradient(50% 44% at 2% 74%, rgb(178 230 204 / .85), transparent 70%),
+    radial-gradient(46% 40% at 96% 90%, rgb(255 228 150 / .80), transparent 70%),
+    radial-gradient(34% 30% at 55% 48%, rgb(207 230 255 / .55), transparent 70%);
+  filter: blur(8px);
+}
+/* the root wrapper must not paint over the backdrop on light pages */
+:root[data-surface='glass'] #root > div:not(.bg-wall) { background: transparent; }
+
+/* 2 · content */
+:root[data-surface='glass'] .card {
+  background: rgb(255 255 255 / .58);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--g-rim), 0 10px 30px -18px rgb(42 34 51 / .30);
+}
+:root[data-surface='glass'] .pw-hue {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -1px 0 rgb(42 34 51 / .04), 0 6px 16px -12px rgb(42 34 51 / .35);
+}
+
+/* 3 · chrome */
+:root[data-surface='glass'] .pw-strip,
+:root[data-surface='glass'] .pw-seg,
+:root[data-surface='glass'] .pw-ask-pill {
+  background: var(--g-tint);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-rim), var(--g-lift);
+}
+:root[data-surface='glass'] .pw-strip { padding: 6px; border-radius: 24px; }
+:root[data-surface='glass'] .pw-strip > [aria-selected='true'] { box-shadow: 0 6px 14px -6px rgb(42 34 51 / .45); }
+:root[data-surface='glass'] .pw-seg [aria-selected='true'] { background: rgb(255 255 255 / .9); }
+:root[data-surface='glass'] .pw-ask-pill-dark { background: rgb(255 255 255 / .14); color: #fbf7f2; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 10px 28px rgb(0 0 0 / .35); }
+:root[data-surface='glass'] .pw-ask-panel,
+:root[data-surface='glass'] .pw-sheet {
+  background: var(--g-tint-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+  box-shadow: var(--g-rim), 0 30px 70px -20px rgb(42 34 51 / .5);
+}
+:root[data-surface='glass'] .pw-timer,
+:root[data-surface='glass'] .pw-toast {
+  background: var(--g-dark);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), var(--g-lift);
+}
+
+/* ===== Desk: agent reports, laid out like a Notion page ===== */
+.pw-report { font-size: 16.5px; line-height: 1.65; color: var(--color-ink); }
+.pw-report > *:first-child { margin-top: 0; }
+.pw-report p { margin: .55em 0; }
+.pw-report h2 { font-size: 23px; font-weight: 800; letter-spacing: -.01em; margin: 1.6em 0 .4em; scroll-margin-top: 20px; }
+.pw-report h3 { font-size: 18.5px; font-weight: 800; margin: 1.3em 0 .3em; scroll-margin-top: 20px; }
+.pw-report ul, .pw-report ol { padding-left: 1.4em; margin: .5em 0; }
+.pw-report li { margin: .3em 0; }
+.pw-report ul { list-style: disc; } .pw-report ol { list-style: decimal; }
+.pw-report li::marker { color: var(--color-ink-3); }
+.pw-report a { text-decoration: underline; text-decoration-color: var(--color-line-2); text-underline-offset: 3px; }
+.pw-report a:hover { text-decoration-color: var(--color-ink); }
+.pw-report strong { font-weight: 750; }
+.pw-report em { color: var(--color-ink-2); }
+.pw-report hr { border: 0; border-top: 1px solid var(--color-line); margin: 1.6em 0; }
+.pw-report code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; background: var(--color-sunk); border-radius: 5px; padding: .1em .35em; }
+.pw-report pre { background: var(--color-sunk); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; }
+.pw-report pre code { background: none; padding: 0; }
+.pw-report input[type=checkbox] { width: 16px; height: 16px; margin-right: 8px; vertical-align: -2px; accent-color: var(--color-plum); }
+.pw-report li:has(> input[type=checkbox]) { list-style: none; margin-left: -1.3em; }
+.pw-tw { overflow-x: auto; margin: .8em 0; -webkit-overflow-scrolling: touch; }
+.pw-report table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+.pw-report th, .pw-report td { border: 1px solid var(--color-line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.pw-report th { background: color-mix(in srgb, var(--color-sunk) 55%, white); color: var(--color-ink-2); font-weight: 650; white-space: nowrap; }
+.pw-report details { margin: .4em 0; }
+.pw-report details > summary { cursor: pointer; font-weight: 650; list-style: none; padding: 3px 0 3px 22px; position: relative; }
+.pw-report details > summary::-webkit-details-marker { display: none; }
+.pw-report details > summary::before { content: '▸'; position: absolute; left: 4px; color: var(--color-ink-3); transition: transform .15s; }
+.pw-report details[open] > summary::before { transform: rotate(90deg); }
+.pw-report details > :not(summary) { padding-left: 22px; color: var(--color-ink-2); }
+.pw-callout { display: flex; gap: 12px; align-items: flex-start; border-radius: 12px; padding: 14px 16px; margin: 1em 0; background: color-mix(in srgb, var(--color-sunk) 70%, white); }
+.pw-callout > .pw-callout-ic { font-size: 20px; line-height: 1.45; flex: none; }
+.pw-callout > :not(.pw-callout-ic) { margin: 0; flex: 1; min-width: 0; }
+.pw-callout > p + p, .pw-callout > p + ul { margin-top: .4em; }
+.pw-callout.tip { background: color-mix(in srgb, var(--color-butter) 45%, white); }
+.pw-callout.warn { background: color-mix(in srgb, var(--color-peach) 40%, white); }
+.pw-callout.gap { background: color-mix(in srgb, var(--color-sky) 40%, white); }
+.pw-callout ul { margin: .3em 0 0; }
+.pw-cite { display: inline-grid; place-items: center; min-width: 19px; height: 18px; padding: 0 4px; margin-left: 2px; border-radius: 6px; background: var(--color-sunk); color: var(--color-ink-2) !important; font-size: 11px; font-weight: 800; text-decoration: none !important; vertical-align: 2px; line-height: 1; }
+.pw-cite:hover { background: var(--color-lav); color: var(--color-lav-fg) !important; }
+.pw-conf { font-family: inherit !important; font-size: 11.5px !important; font-weight: 750; border-radius: 6px !important; padding: 1px 7px !important; margin-left: 4px; vertical-align: 1px; }
+.pw-conf.high { background: var(--color-mint) !important; color: var(--color-mint-fg); }
+.pw-conf.medium-high, .pw-conf.medium { background: var(--color-butter) !important; color: var(--color-butter-fg); }
+.pw-conf.low { background: var(--color-rose) !important; color: var(--color-rose-fg); }
+.pw-sources { list-style: none !important; padding-left: 0 !important; counter-reset: src; font-size: 14px; }
+.pw-sources > li { counter-increment: src; position: relative; padding: 8px 8px 8px 34px; border-bottom: 1px solid var(--color-line); border-radius: 8px; transition: background .4s; overflow-wrap: anywhere; }
+.pw-sources > li::before { content: counter(src); position: absolute; left: 6px; top: 9px; min-width: 20px; height: 19px; display: grid; place-items: center; border-radius: 6px; background: var(--color-sunk); font-size: 11px; font-weight: 800; color: var(--color-ink-2); }
+.pw-sources > li.flash { background: var(--color-lav); }
+.pw-diagram { margin: 1.1em 0 .3em; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--color-sunk) 40%, white); overflow-x: auto; text-align: center; }
+.pw-diagram svg { max-width: 100%; height: auto; }
+.pw-diagram.broken { font-size: 13px; color: var(--color-ink-3); }
+.pw-diagram + p > em:only-child, .pw-diagram + p:has(> em:first-child) { font-size: 14px; }
+:root[data-surface='glass'] .pw-reader { background: rgb(255 255 255 / .86); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+
+/* ---------- To-do as a document (TodoDoc.tsx) ---------- */
+.pw-doc .pw-doc-line { display: inline; outline: none; white-space: pre-wrap; overflow-wrap: anywhere; caret-color: var(--color-ink); }
+.pw-doc .pw-doc-line:empty { display: inline-block; min-width: 2px; }
+.pw-doc .pw-doc-line:empty::before { content: attr(data-ph); color: var(--color-ink-3); opacity: .55; pointer-events: none; }
+.pw-doc .pw-doc-line:not(.pw-ph-always):empty:not(:focus)::before { content: ''; }
+.pw-doc li > .pw-doc-line, .pw-doc div > .pw-doc-line { display: block; }
+.pw-doc kbd { font: inherit; font-weight: 800; color: var(--color-ink-2); background: var(--color-sunk, #f3ede6); border-radius: 6px; padding: 0 5px; }
+.pw-doc { background: #fff; border-radius: 24px; box-shadow: 0 0 0 1px rgb(42 34 51 / .05), 0 10px 30px -18px rgb(42 34 51 / .25); }
+.pw-doc { cursor: text; }
+.pw-doc button { cursor: pointer; }
+
+/* ---------- Focus timer: liquid-glass ring (LiquidRing.tsx, from plan/ring.html B + C) ---------- */
+.lr-ring { --k: .85; --annulus: radial-gradient(circle at 50% 50%, transparent 79.6px, #000 80.4px 117.6px, transparent 118.4px); position: relative; flex: none; width: calc(260px * var(--k)); height: calc(260px * var(--k)); }
+@media (min-width: 640px) { .lr-ring { --k: 1; } }
+.lr-stage { position: absolute; left: 0; top: 0; width: 260px; height: 260px; transform: scale(var(--k)); transform-origin: 0 0; }
+.lr-stage > * { position: absolute; inset: 0; }
+.lr-track { border-radius: 50%; -webkit-mask: var(--annulus); mask: var(--annulus); background: rgb(255 255 255 / .06); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); }
+.lr-gl { width: 260px; height: 260px; }
+.lr-gloss { width: 260px; height: 260px; pointer-events: none; overflow: visible; }
+.lr-face { display: grid; place-items: center; text-align: center; }
+.lr-tube { border-radius: 50%; pointer-events: none; background: radial-gradient(circle, transparent 79.5px, rgb(255 255 255 / .26) 81px, rgb(255 255 255 / 0) 89px, rgb(255 255 255 / 0) 106px, rgb(20 10 30 / .16) 116.5px, transparent 118.5px); }
+.lr-c-body { border-radius: 50%; -webkit-mask: var(--annulus); mask: var(--annulus); filter: url(#lr-liquid); }
+.lr-c-body .lr-fill { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--lite) 0deg, var(--base) calc(var(--deg) * .55), var(--deep) var(--deg), transparent var(--deg)); }
+.lr-c-body i { position: absolute; left: 111px; top: 12px; width: 38px; height: 38px; border-radius: 50%; }
+.lr-c-body i.s { background: var(--lite); }
+.lr-c-body i.e { background: var(--deep); transform-origin: 19px 118px; transform: rotate(var(--deg)); }
+.lr-c-sheen { border-radius: 50%; overflow: hidden;
+  -webkit-mask: var(--annulus), conic-gradient(#000 var(--deg), transparent var(--deg)); -webkit-mask-composite: source-in;
+  mask: var(--annulus), conic-gradient(#000 var(--deg), transparent var(--deg)); mask-composite: intersect; }
+.lr-c-sheen i { position: absolute; inset: -6px; border-radius: 50%; will-change: transform; animation: lr-spin 52s linear infinite; filter: blur(5px);
+  background: conic-gradient(from 0deg, transparent 0 24deg, rgb(255 255 255 / .6) 52deg, transparent 84deg, transparent 176deg, rgb(255 255 255 / .38) 206deg, transparent 240deg, transparent 300deg, rgb(255 255 255 / .25) 322deg, transparent 344deg); }
+@keyframes lr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .lr-c-sheen i { animation: none; } }
+
+/* ---------- mystery paintings: a tile dropping into its slot (Easel.tsx) ---------- */
+.pw-drop { transform-box: fill-box; transform-origin: center; animation: pw-drop .9s cubic-bezier(.3,.7,.3,1.15) both; }
+@keyframes pw-drop { 0% { transform: translateY(-40%) scale(2.4); opacity: 0; filter: drop-shadow(0 30px 30px rgb(0 0 0 / .7)); } 55% { opacity: 1; } 100% { transform: none; filter: none; } }
+.pw-drop-ring { animation: pw-drop-ring 1.6s ease-out both; }
+@keyframes pw-drop-ring { 0%, 50% { stroke-opacity: 1; } 100% { stroke-opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pw-drop { animation: none; } }
+
+/* ---------- the museum tour (Gallery.tsx) ---------- */
+.pw-hall { position: absolute; left: 0; top: 0; height: 100%; width: max-content; display: flex; align-items: center; gap: 130px; padding: 0 300px; transform-origin: 0 0; transition: transform 1.9s cubic-bezier(.55,.05,.3,1); will-change: transform;
+  background: linear-gradient(to bottom, transparent 0 82%, rgb(0 0 0 / .35) 82% 83%, #3a2a1e 83% 100%), radial-gradient(60% 50% at 50% 40%, rgb(255 220 170 / .10), transparent 70%), repeating-linear-gradient(90deg, #5a4232 0 2px, #553e2f 2px 140px), #553e2f; }
+.pw-hall-calm { transition: none; }
+.pw-room-sign { flex: none; width: 250px; text-align: center; font-family: var(--font-art, Fraunces, Georgia, serif); font-style: italic; font-weight: 600; font-size: 30px; line-height: 1.1; color: #f6efe2; opacity: .9; }
+.pw-room-sign small { display: block; margin-top: 8px; font: 800 11px/1.5 Figtree, system-ui, sans-serif; font-style: normal; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+.pw-hung { position: relative; flex: none; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.pw-hung::before { content: ''; position: absolute; left: 50%; top: -120px; width: 260px; height: 160px; transform: translateX(-50%); background: radial-gradient(50% 60% at 50% 0, rgb(255 236 200 / .35), transparent 70%); pointer-events: none; }
+.pw-frame { height: 300px; padding: 14px; background: linear-gradient(135deg, #c9a45c, #8a6a2e 40%, #e0c27a 60%, #7a5a22); box-shadow: 0 30px 50px -20px #000, 0 0 0 2px #3b2f22; }
+.pw-frame img { display: block; height: 100%; width: auto; min-width: 120px; background: #111; box-shadow: inset 0 0 0 2px rgb(0 0 0 / .4); }
+.pw-hung-satire .pw-frame { background: #1c1c1c; padding: 10px; box-shadow: 0 30px 50px -20px #000, 0 0 0 10px #f3ece0, 0 0 0 11px #bbb; }
+.pw-placard { position: absolute; left: calc(100% + 18px); bottom: 30px; width: 120px; text-align: left; background: #f6efe2; border-radius: 3px; padding: 6px 8px; font: 600 9px/1.3 Figtree, system-ui, sans-serif; color: #5f566b; box-shadow: 0 4px 10px -4px #000; }
+.pw-placard b { display: block; font: italic 600 11px/1.2 Fraunces, Georgia, serif; color: #2a2233; }

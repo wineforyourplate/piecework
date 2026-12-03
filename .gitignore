@@ -1,0 +1,15 @@
+.env
+.env.*
+.lemma/
+apps/*/source/node_modules/
+apps/*/source/dist/
+apps/*/source/*.tsbuildinfo
+.DS_Store
+.claude/
+*.log
+apps/*/dist.zip
+apps/*/source/dist.zip
+# kept local, not published: design mocks, plans and the notes for our own pod
+plan/
+apps/*/source/mocks/
+NOTES.md

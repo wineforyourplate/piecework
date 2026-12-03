@@ -1,0 +1,7 @@
+{
+  "name": "scout",
+  "description": "Reads the web for one part of a research job, in the Lemma browser, and returns evidence-ledger rows with exact quotes, URLs and dates.",
+  "instruction": { "$file": "instruction.md" },
+  "toolsets": ["WEB_SEARCH", "WORKSPACE_CLI", "BROWSER"],
+  "visibility": "POD"
+}

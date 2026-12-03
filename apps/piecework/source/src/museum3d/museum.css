@@ -1,0 +1,642 @@
+/* From justdataplease/art-history-museum src/app/globals.css (MIT): the base, the doors, the museum HUD and the inspect panel. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap");
+/* Warm grey gallery palette (OKLCH hue ~60, chroma < 0.01: no yellow cast).
+   Text pairs meet WCAG AA: --ink 12.4:1 and --ink-soft 5.9:1 on --wall,
+   --gold-ink 4.8:1 on --wall / 5.4:1 on --paper. --gold is for rules,
+   rings and fills only (2.9:1), never small text. */
+:root {
+  --paper: #f3f1ee;
+  --wall: #e7e3e0;
+  --wall-2: #dcd7d3;
+  --wall-3: #cfc9c5;
+  --ink: #252220;
+  --ink-soft: #595450;
+  --ink-body: #383532;
+  --gold: #a57f46;
+  --gold-soft: #c7a97a;
+  --gold-ink: #7c5d2e;
+  --gold-deep: #6d4f26;
+  /* text on the dark views (Star Map, gallery HUD) */
+  --light: #e9e5e2;
+  --line: rgba(37, 34, 32, 0.16);
+  --night: #08090f;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Jost", system-ui, sans-serif;
+}
+
+/* Piecework: the original's page-wide resets (font, background, margins) would restyle
+   the whole app once this chunk loads, so they apply inside the museum only. Tailwind's
+   preflight already resets margins and buttons. */
+.mus-root,
+.insp-panel {
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+html:has(.mus-root),
+html:has(.mus-root) body {
+  overscroll-behavior: none;
+}
+/* ============================= DOORS ============================= */
+
+.doors {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  perspective: 1200px;
+  overflow: hidden;
+  background: #060504;
+}
+
+.doors .hall-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(45% 60% at 50% 52%, rgba(250, 238, 222, 0.3), transparent 70%);
+}
+
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    /* edge ambient occlusion */
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 9%, transparent 91%, rgba(0, 0, 0, 0.5)),
+    /* fine vertical wood grain */
+    repeating-linear-gradient(
+      90deg,
+      rgba(12, 7, 3, 0.16) 0 1px,
+      transparent 1px 4px,
+      rgba(255, 214, 150, 0.022) 4px 5px,
+      transparent 5px 9px
+    ),
+    /* board seams */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 118px,
+      rgba(8, 5, 2, 0.4) 118px 120px
+    ),
+    /* overall walnut tone, lit faintly from above */
+    linear-gradient(178deg, #46331d 0%, #382815 22%, #2c1f10 60%, #1d1408 100%);
+  box-shadow:
+    inset 0 0 90px rgba(0, 0, 0, 0.55),
+    inset 0 -40px 70px rgba(0, 0, 0, 0.5);
+}
+
+/* carved recessed panels */
+.door-panel {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(12, 7, 3, 0.12) 0 1px,
+      transparent 1px 5px
+    ),
+    linear-gradient(170deg, #503a21 0%, #3a2a16 45%, #2a1d0e 100%);
+  box-shadow:
+    /* deep carved bevel */
+    inset 0 10px 22px rgba(0, 0, 0, 0.6),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.35),
+    inset 6px 0 14px rgba(0, 0, 0, 0.35),
+    inset -6px 0 14px rgba(0, 0, 0, 0.35),
+    /* light catching the bottom lip of the recess */
+    0 2px 3px rgba(214, 178, 120, 0.1),
+    0 -1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.door-panel::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border: 1px solid rgba(199, 169, 122, 0.16);
+  border-radius: 2px;
+}
+
+.door-panel.p-top {
+  top: 7%;
+  height: 38%;
+}
+
+.door-panel.p-bottom {
+  top: 51%;
+  height: 38%;
+}
+
+/* brass pull bar with mounting plates */
+.door-handle {
+  position: absolute;
+  top: 46.5%;
+  width: 13px;
+  height: 110px;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, #5e431c 0%, #e7c886 28%, #fce7b4 38%, #c49a4e 60%, #6e4f20 100%);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.7),
+    inset 0 14px 10px -10px rgba(255, 245, 215, 0.7),
+    inset 0 -14px 10px -10px rgba(40, 24, 6, 0.8);
+}
+
+.door-handle::before,
+.door-handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #caa45c, #6e4f20);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+}
+
+.door-handle::before {
+  top: -7px;
+}
+
+.door-handle::after {
+  bottom: -7px;
+}
+
+.door-l {
+  left: 0;
+  transform-origin: left center;
+}
+
+.door-r {
+  right: 0;
+  transform-origin: right center;
+}
+
+.door-l .door-handle {
+  right: 4.5%;
+}
+
+.door-r .door-handle {
+  left: 4.5%;
+}
+
+/* warm light catching the meeting stile as the gap widens */
+.door-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  pointer-events: none;
+}
+
+.door-l .door-edge {
+  right: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 224, 170, 0.22));
+}
+
+.door-r .door-edge {
+  left: 0;
+  background: linear-gradient(270deg, transparent, rgba(255, 224, 170, 0.22));
+}
+
+/* the blade of light that splits the doors before they swing */
+.light-shaft {
+  position: absolute;
+  left: 50%;
+  top: -4%;
+  bottom: -4%;
+  width: 5px;
+  margin-left: -2.5px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 236, 200, 0) 0%,
+    rgba(255, 236, 200, 0.85) 35%,
+    rgba(255, 240, 210, 0.95) 55%,
+    rgba(255, 236, 200, 0) 100%
+  );
+  filter: blur(3px);
+  opacity: 0;
+  transform: scaleX(1);
+  will-change: transform, opacity;
+}
+
+/* arriving by a custom room's elevator: brushed-steel doors that slide apart (MuseumApp) */
+.doors.lift .door {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 6%, transparent 94%, rgba(0, 0, 0, 0.35)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #8f9193 0%, #707375 45%, #55585a 100%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+}
+.doors.lift .door-panel,
+.doors.lift .door-handle {
+  display: none;
+}
+
+/* above the handles (their top at 46.5%), however many lines it runs to */
+.doors-name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(53.5% + 36px);
+  width: min(92vw, 900px);
+  transform: translateX(-50%);
+  z-index: 5;
+  text-align: center;
+  color: var(--light);
+  pointer-events: none;
+}
+
+.doors-name h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(28px, 4.6vw, 52px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+}
+
+.doors-name p {
+  margin-top: 12px;
+  font-size: 12px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.doors-status {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: rgba(233, 229, 226, 0.55);
+  white-space: nowrap;
+}
+
+/* Piecework: a way out while the doors are still closed (they cover the HUD) */
+.doors .doors-back {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 14px;
+  z-index: 2;
+}
+
+/* ============================= MUSEUM HUD ============================= */
+
+.mus-root {
+  position: fixed;
+  inset: 0;
+  background: #000;
+}
+
+.mus-root canvas {
+  display: block;
+}
+
+.crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 20;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(252, 250, 248, 0.85);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.crosshair.aim {
+  transform: translate(-50%, -50%) scale(1.9);
+  background: var(--gold-soft);
+}
+
+.mus-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 24px;
+  pointer-events: none;
+}
+
+.mus-top > * {
+  pointer-events: auto;
+}
+
+.mus-back {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 9px 18px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--light);
+  border: 1px solid rgba(233, 229, 226, 0.3);
+  border-radius: 999px;
+  background: rgba(10, 9, 8, 0.45);
+  backdrop-filter: blur(8px);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.mus-back:hover {
+  border-color: rgba(233, 229, 226, 0.7);
+  background: rgba(10, 9, 8, 0.7);
+}
+
+/* source link: a quiet round button at the right end of the top bar */
+.mus-source {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: rgba(233, 229, 226, 0.72);
+  border: 1px solid rgba(233, 229, 226, 0.22);
+  background: rgba(10, 9, 8, 0.45);
+  backdrop-filter: blur(8px);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.mus-source svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.mus-source:hover {
+  color: var(--light);
+  border-color: rgba(233, 229, 226, 0.6);
+  background: rgba(10, 9, 8, 0.7);
+}
+
+.mus-source:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
+}
+
+/* the placard takes the right of the bar on phones */
+@media (max-width: 640px) {
+  .mus-source {
+    display: none;
+  }
+}
+
+.mus-placard {
+  text-align: center;
+  color: var(--light);
+  padding: 10px 26px;
+  border: 1px solid rgba(199, 169, 122, 0.35);
+  border-radius: 4px;
+  background: rgba(10, 9, 8, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.mus-placard h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.mus-placard p {
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-top: 3px;
+}
+
+.mus-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 26px;
+  padding: 10px 26px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(233, 229, 226, 0.75);
+  border: 1px solid rgba(233, 229, 226, 0.18);
+  border-radius: 999px;
+  background: rgba(10, 9, 8, 0.45);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.mus-hint b {
+  color: var(--gold-soft);
+  font-weight: 500;
+}
+
+.mus-click-to-start {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(6, 6, 5, 0.55);
+  backdrop-filter: blur(3px);
+  color: var(--light);
+  cursor: pointer;
+}
+
+.mus-click-to-start h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.mus-click-to-start p {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.mus-click-to-start .mus-start-credit {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0.55;
+}
+
+/* ============================= INSPECT PANEL ============================= */
+
+.insp-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  width: min(440px, 92vw);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(170deg, var(--paper) 0%, #e9e6e2 80%, #e1ddd9 100%);
+  box-shadow: -30px 0 80px rgba(0, 0, 0, 0.55);
+  transform: translateX(105%);
+}
+
+.insp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 44px 38px 38px;
+  scrollbar-width: thin;
+}
+
+.insp-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.insp-title {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.12;
+}
+
+.insp-year {
+  margin-top: 8px;
+  font-size: 12px;
+  letter-spacing: 0.26em;
+  color: var(--ink-soft);
+}
+
+.insp-story {
+  margin-top: 22px;
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-body);
+  text-align: justify;
+  hyphens: auto;
+}
+
+.insp-facts {
+  margin-top: 26px;
+}
+
+.insp-facts h3 {
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  margin-bottom: 14px;
+}
+
+.insp-fact {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 14px;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.5;
+  color: #47433f;
+}
+
+.insp-fact::before {
+  content: "❦";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.insp-wiki {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(165, 127, 70, 0.4);
+  padding-bottom: 2px;
+}
+
+.insp-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  color: var(--ink-soft);
+  transition: all 0.2s;
+  z-index: 2;
+}
+
+.insp-close:hover {
+  color: var(--ink);
+  background: rgba(165, 127, 70, 0.15);
+}
+
+.insp-zoom-hint {
+  padding: 12px 38px;
+  border-top: 1px solid rgba(165, 127, 70, 0.25);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* empty state when no data yet */
+.empty-state {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.empty-state h1 {
+  font-family: var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.empty-state code {
+  background: rgba(37, 34, 32, 0.08);
+  padding: 3px 10px;
+  border-radius: 6px;
+}

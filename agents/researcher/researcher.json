@@ -1,0 +1,15 @@
+{
+  "name": "researcher",
+  "description": "Researches a task on its own: plans the parts, sends scouts to read the web in parallel, has a checker try to break the draft, then leaves a cited, visual, Notion-style report on the task's job.",
+  "instruction": { "$file": "instruction.md" },
+  "toolsets": ["WEB_SEARCH", "WORKSPACE_CLI", "BROWSER", "SUBAGENTS"],
+  "visibility": "POD",
+  "permissions": { "grants": [
+    { "resource_type": "datastore_table", "resource_name": "jobs",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] },
+    { "resource_type": "datastore_table", "resource_name": "tasks",
+      "permission_ids": ["datastore.table.read", "datastore.record.read"] },
+    { "resource_type": "agent", "resource_name": "scout", "permission_ids": ["agent.execute", "agent.read"] },
+    { "resource_type": "agent", "resource_name": "checker", "permission_ids": ["agent.execute", "agent.read"] }
+  ] }
+}

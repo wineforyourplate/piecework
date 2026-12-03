@@ -1,0 +1,99 @@
+{
+  "name": "jobs",
+  "primary_key_column": "id",
+  "enable_rls": true,
+  "visibility": "POD",
+  "columns": [
+    {
+      "name": "task_id",
+      "type": "TEXT",
+      "max_length": 64,
+      "description": "tasks.id this work belongs to"
+    },
+    {
+      "name": "agent",
+      "type": "TEXT",
+      "max_length": 40,
+      "description": "researcher, or claude for work done outside Lemma"
+    },
+    {
+      "name": "kind",
+      "type": "TEXT",
+      "max_length": 30,
+      "description": "research | compare"
+    },
+    {
+      "name": "title",
+      "type": "TEXT",
+      "max_length": 300
+    },
+    {
+      "name": "status",
+      "type": "TEXT",
+      "max_length": 20,
+      "description": "queued | working | needs_you | ready | filed | failed"
+    },
+    {
+      "name": "depth",
+      "type": "TEXT",
+      "max_length": 12,
+      "description": "quick | standard | deep"
+    },
+    {
+      "name": "brief",
+      "type": "TEXT"
+    },
+    {
+      "name": "progress",
+      "type": "JSON",
+      "description": "[{step, state: done|doing|todo, note}]"
+    },
+    {
+      "name": "question",
+      "type": "TEXT",
+      "description": "Set when status is needs_you"
+    },
+    {
+      "name": "summary",
+      "type": "TEXT",
+      "description": "The short answer, 1-3 sentences, for the card"
+    },
+    {
+      "name": "result_md",
+      "type": "TEXT",
+      "description": "The full report, Notion-style markdown"
+    },
+    {
+      "name": "sources",
+      "type": "JSON",
+      "description": "[{n, title, url, publisher, date, kind, quote}]"
+    },
+    {
+      "name": "stats",
+      "type": "JSON",
+      "description": "{read, cited, primary, minutes, confidence, scouts}"
+    },
+    {
+      "name": "file_path",
+      "type": "TEXT",
+      "max_length": 500
+    },
+    {
+      "name": "conversation_id",
+      "type": "TEXT",
+      "max_length": 64
+    },
+    {
+      "name": "started_at",
+      "type": "DATETIME"
+    },
+    {
+      "name": "finished_at",
+      "type": "DATETIME"
+    },
+    {
+      "name": "error",
+      "type": "TEXT"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "focus_logs",
+  "primary_key_column": "id",
+  "enable_rls": true,
+  "visibility": "POD",
+  "columns": [
+    { "name": "day", "type": "DATE" },
+    { "name": "at", "type": "DATETIME" },
+    { "name": "minutes", "type": "INTEGER" },
+    { "name": "task_id", "type": "TEXT", "max_length": 64 },
+    { "name": "task_title", "type": "TEXT", "max_length": 300 },
+    { "name": "source", "type": "TEXT", "max_length": 16 }
+  ]
+}

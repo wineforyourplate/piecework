@@ -1,0 +1,251 @@
+/* First-day tour (src/onboarding). Kept out of styles.css so it can't clash with
+   other work there. Uses the app's tokens: paper, ink, plum and the task hues. */
+
+/* ---- the card: liquid glass on a solid lavender wash (plan/welcome-glass.html, C) ----
+   The app dims behind one flat lavender; the card is frosted glass with a lit rim
+   (bright top-left and bottom-right), a soft sheen and an inner glow at the edge,
+   so it reads as a slab of glass. Buttons, chips, rows and bubbles are glass too. */
+.pw-tour {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+}
+.pw-tour-scrim { position: absolute; inset: 0; background: rgb(233 227 255 / .9); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: pw-tour-fade 220ms ease-out both; }
+.pw-tour-card {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; height: 100%;
+  border-radius: 30px; overflow: hidden; color: var(--color-ink);
+  background: rgb(255 255 255 / .5);
+  -webkit-backdrop-filter: blur(8px) saturate(1.6) brightness(1.04); backdrop-filter: blur(8px) saturate(1.6) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .95), inset 0 -1px 0 rgb(255 255 255 / .33), inset 0 0 0 1px rgb(255 255 255 / .22),
+    inset 0 0 28px rgb(255 255 255 / .16), 0 34px 80px -28px rgb(74 54 153 / .4), 0 3px 10px rgb(0 0 0 / .06);
+  animation: pw-tour-rise 320ms cubic-bezier(.2, .9, .3, 1) both;
+}
+/* the lit rim (also on buttons, chips and rows below) */
+.pw-tour-card::before, .pw-tour-btn::before, .pw-tour-skip::before, .pw-tour-chip::before, .pw-tour-row::before, .pw-tour-glass::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: var(--rim, 1.6px); pointer-events: none; z-index: 2;
+  background: linear-gradient(145deg, rgb(255 255 255 / .98) 0%, rgb(255 255 255 / .35) 16%, rgb(255 255 255 / .06) 38%, rgb(255 255 255 / .04) 62%, rgb(255 255 255 / .32) 84%, rgb(255 255 255 / .85) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* light on the face of the glass */
+.pw-tour-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(90% 45% at 12% 0%, rgb(255 255 255 / .22), transparent 62%), radial-gradient(70% 35% at 100% 100%, rgb(255 255 255 / .1), transparent 60%);
+}
+.pw-tour-card > * { position: relative; }
+/* short cards (hello, meet the helpers) sit centred at their own height */
+.pw-tour-card.fit { height: auto; max-height: 100%; }
+@media (min-width: 640px) {
+  .pw-tour { padding: 24px; }
+  .pw-tour-card { width: 460px; height: auto; max-height: min(780px, calc(100dvh - 48px)); min-height: 560px; border-radius: 34px; }
+  .pw-tour-card.fit { width: 440px; min-height: 0; }
+}
+@keyframes pw-tour-fade { from { opacity: 0 } }
+@keyframes pw-tour-rise { from { opacity: 0; transform: translateY(22px) scale(.98) } }
+
+.pw-tour-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 16px; }
+.pw-tour-cta { display: flex; gap: 10px; padding: 12px 18px 18px; }
+/* (shrinks and scrolls if a small screen can't fit it, keeping the buttons in view) */
+.pw-tour-card.fit .pw-tour-body { flex: 0 1 auto; padding: 26px 22px 4px; }
+.pw-tour-card.fit .pw-tour-cta { padding: 18px 20px 20px; }
+.pw-tour-card.fit .pw-tour-bar + .pw-tour-body { padding-top: 10px; }
+
+/* a few short lines that arrive one after another */
+.pw-tour-hello { text-align: center; }
+.pw-tour-hello h2 { font-family: var(--font-art); font-size: 31px; font-weight: 600; line-height: 1.12; letter-spacing: -.015em; margin: 4px 0 8px; text-wrap: balance; }
+.pw-tour-hello p { margin: 0 auto; max-width: 370px; font-size: 17.5px; line-height: 1.45; color: var(--color-ink-2); text-wrap: balance; }
+.pw-tour-hello .arch { display: block; width: 112px; height: 112px; object-fit: contain; margin: 0 auto 4px; filter: drop-shadow(0 14px 16px rgb(0 0 0 / .14)); }
+.pw-tour-in { animation: pw-tour-in .5s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--i, 0) * 230ms + 120ms); }
+.pw-tour-card.reveal .pw-tour-cta { animation: pw-tour-in .5s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--n, 5) * 230ms + 120ms); }
+@keyframes pw-tour-in { from { opacity: 0; transform: translateY(10px) } }
+@media (max-width: 639px) {
+  .pw-tour-hello h2 { font-size: 28px; }
+  .pw-tour-hello p { font-size: 16.5px; }
+  .pw-tour-card.fit .pw-tour-body { padding: 22px 16px 2px; }
+  .pw-tour-card.fit .pw-tour-cta { padding: 16px 16px 16px; }
+}
+
+/* the helpers, standing in an arc */
+.pw-tour-crew { display: flex; justify-content: center; align-items: flex-end; margin: 4px -8px 14px; }
+.pw-tour-crew figure { flex: 1 1 0; min-width: 0; max-width: 78px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pw-tour-crew img { width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 10px 10px rgb(0 0 0 / .14)); animation: pw-tour-bob 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.pw-tour-crew figure:nth-child(2) img, .pw-tour-crew figure:nth-child(4) img { translate: 0 -9px; }
+.pw-tour-crew figure:nth-child(3) img { translate: 0 -16px; }
+.pw-tour-crew span { font-size: 12px; font-weight: 600; color: var(--color-ink-2); white-space: nowrap; }
+@keyframes pw-tour-bob { 0%, 100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-5px) rotate(-2deg) } }
+@media (max-width: 639px) { .pw-tour-crew img { width: 54px; height: 54px; } .pw-tour-crew span { font-size: 11.5px; letter-spacing: -.01em; } }
+
+/* progress bar: ✕, a fat rounded track, the piece counter */
+.pw-tour-bar { display: flex; align-items: center; gap: 10px; padding: 16px 18px 6px; }
+.pw-tour-x { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -6px; border-radius: 999px; color: var(--color-ink-3); }
+.pw-tour-x:hover { background: rgb(42 34 51 / .06); color: var(--color-ink); }
+.pw-tour-track { flex: 1; height: 14px; border-radius: 99px; background: rgb(42 34 51 / .08); overflow: hidden; }
+.pw-tour-track > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8b6fe6, #b39dff); box-shadow: inset 0 3px 0 rgb(255 255 255 / .35); transition: width 600ms cubic-bezier(.3, 1.3, .5, 1); }
+.pw-tour-count { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; justify-content: flex-end; font-weight: 800; font-size: 15px; color: var(--color-plum); font-variant-numeric: tabular-nums; }
+.pw-tour-count.bump { animation: pw-tour-bump 500ms cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pw-tour-bump { 40% { transform: scale(1.5) } }
+
+/* Arch and one line */
+.pw-tour-coach { display: flex; align-items: flex-end; gap: 10px; margin: 12px 0 14px; }
+.pw-tour-coach img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.pw-tour-bubble {
+  position: relative; background: rgb(255 255 255 / .6); border-radius: 20px 20px 20px 7px;
+  padding: 11px 14px; font-size: 16px; line-height: 1.4;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 0 0 1px rgb(255 255 255 / .55), 0 8px 18px -14px rgb(42 34 51 / .5);
+}
+.pw-tour-bubble b { font-weight: var(--font-weight-black, 800); }
+
+/* glass pills: plum glass does the real thing, clear glass steps aside */
+.pw-tour-btn {
+  position: relative; isolation: isolate; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 54px; padding: 0 20px; border: 0; border-radius: 999px; white-space: nowrap;
+  font-weight: 650; font-size: 16.5px; color: var(--btn-fg, var(--color-ink)); background: var(--btn-tint, rgb(255 255 255 / .4));
+  -webkit-backdrop-filter: blur(10px) saturate(1.7) brightness(1.05); backdrop-filter: blur(10px) saturate(1.7) brightness(1.05);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 -3px 8px rgb(255 255 255 / .12), 0 14px 28px -14px var(--btn-shadow, rgb(42 34 51 / .4)), 0 2px 5px rgb(0 0 0 / .06);
+  transition: transform 160ms cubic-bezier(.3, .7, .4, 1), filter 160ms;
+  --rim: 1.4px;
+}
+/* gloss across the top half */
+.pw-tour-btn::after, .pw-tour-skip::after { content: ''; position: absolute; inset: 1.5px; border-radius: inherit; pointer-events: none; z-index: -1; background: linear-gradient(180deg, rgb(255 255 255 / var(--gloss, .32)), rgb(255 255 255 / 0) 52%); }
+.pw-tour-btn:hover:not(:disabled) { filter: brightness(1.07); }
+.pw-tour-btn:active:not(:disabled), .pw-tour-skip:active { transform: scale(.97); }
+.pw-tour-btn:disabled { filter: grayscale(.5); opacity: .5; cursor: default; }
+.pw-tour-btn.go { --btn-tint: rgb(107 79 216 / .74); --btn-fg: #fff; --btn-shadow: rgb(74 54 153 / .75); }
+.pw-tour-btn.mint { --btn-tint: rgb(47 163 107 / .76); --btn-fg: #fff; --btn-shadow: rgb(30 101 68 / .7); }
+.pw-tour-btn.soft { flex: 0 0 auto; --btn-tint: rgb(255 255 255 / .42); --gloss: .5; }
+.pw-tour-btn.small { min-height: 40px; font-size: 14px; padding: 0 14px; }
+.pw-tour-skip {
+  position: relative; isolation: isolate; flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 18px; border-radius: 999px; white-space: nowrap; font-weight: 650; font-size: 15px; color: var(--color-ink-2);
+  background: rgb(255 255 255 / .36); --gloss: .5; --rim: 1.2px;
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 10px 22px -14px rgb(42 34 51 / .4);
+  transition: transform 160ms cubic-bezier(.3, .7, .4, 1);
+}
+.pw-tour-skip:hover { color: var(--color-ink); background: rgb(255 255 255 / .55); }
+.pw-tour-cta .pw-tour-skip { min-height: 54px; font-size: 16.5px; padding: 0 20px; color: var(--color-ink); }
+@media (max-width: 639px) {
+  .pw-tour-btn { font-size: 16px; padding: 0 16px; }
+  .pw-tour-cta .pw-tour-skip { font-size: 16px; padding: 0 18px; }
+}
+
+/* rows: glass slips */
+.pw-tour-row {
+  position: relative; display: flex; align-items: center; gap: 11px; width: 100%; margin-bottom: 8px; padding: 10px 12px; text-align: left;
+  border: 0; border-radius: 18px; background: rgb(255 255 255 / .45); --rim: 1px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 6px 16px -12px rgb(42 34 51 / .45);
+}
+.pw-tour-row .e { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; flex: none; }
+.pw-tour-row .e img { width: 36px; height: 36px; object-fit: contain; }
+.pw-tour-row .t { flex: 1; min-width: 0; font-weight: 650; font-size: 15.5px; line-height: 1.25; }
+.pw-tour-row .t small { display: block; margin-top: 2px; font-weight: 500; font-size: 13px; color: var(--color-ink-3); }
+.pw-tour-row.picked { box-shadow: inset 0 0 0 2px rgb(139 111 230 / .9), 0 0 0 4px rgb(139 111 230 / .2), 0 10px 22px -12px rgb(74 54 153 / .55); }
+button.pw-tour-row:hover { background: rgb(255 255 255 / .62); }
+.pw-tour-drop { animation: pw-tour-drop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes pw-tour-drop { from { opacity: 0; transform: translateY(-16px) scale(.96) } }
+
+/* a glass box for notes and grouped lists inside a card */
+.pw-tour-glass {
+  position: relative; border-radius: 18px; background: rgb(255 255 255 / .42); --rim: 1px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 6px 16px -12px rgb(42 34 51 / .4);
+}
+.pw-tour-glass > * + * { border-top: 1px solid rgb(42 34 51 / .07); }
+.pw-tour-glass.note { padding: 12px 14px; font-size: 15px; line-height: 1.45; color: var(--color-ink-2); }
+.pw-tour-glass.note b { color: var(--color-ink); font-weight: 650; }
+
+.pw-tour-input {
+  width: 100%; min-height: 128px; resize: none; background: rgb(255 255 255 / .6); border: 1.5px solid rgb(255 255 255 / .9); border-radius: 18px;
+  padding: 12px 14px; font-size: 16px; line-height: 1.45; outline: none;
+  box-shadow: inset 0 1px 3px rgb(42 34 51 / .08), 0 6px 16px -12px rgb(42 34 51 / .35);
+}
+.pw-tour-input:focus { border-color: rgb(139 111 230 / .9); background: rgb(255 255 255 / .78); }
+.pw-tour-chip {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; color: var(--color-ink); background: rgb(255 255 255 / .38); --rim: 1px;
+  -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), 0 6px 14px -10px rgb(0 0 0 / .3);
+}
+button.pw-tour-chip:hover { background: rgb(255 255 255 / .58); }
+.pw-tour-chip.on { background: rgb(107 79 216 / .16); color: var(--color-plum); }
+
+.pw-tour-sw { position: relative; width: 44px; height: 26px; border-radius: 99px; background: var(--color-line-2); flex: none; transition: background 160ms; }
+.pw-tour-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: left 160ms cubic-bezier(.3, .7, .4, 1); }
+.pw-tour-sw[aria-checked='true'] { background: var(--color-plum); }
+.pw-tour-sw[aria-checked='true']::after { left: 21px; }
+
+.pw-tour-rule { background: rgb(255 255 255 / .42); border-radius: 18px; padding: 11px 13px; font-size: 14.5px; line-height: 1.45; box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), inset 0 0 0 1px rgb(255 255 255 / .5), 0 6px 16px -12px rgb(42 34 51 / .4); }
+.pw-tour-rule > div { display: flex; gap: 8px; }
+.pw-tour-rule > div + div { margin-top: 6px; }
+
+/* ---- the slim coach bar while you use the real app ---- */
+.pw-tour-mini {
+  position: fixed; z-index: 60; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%);
+  width: min(560px, calc(100vw - 20px)); display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 20px; background: rgb(255 255 255 / .9); color: var(--color-ink);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(42 34 51 / .06), 0 18px 40px -16px rgb(31 26 38 / .45);
+  animation: pw-tour-down 260ms cubic-bezier(.2, .9, .3, 1) both;
+}
+.pw-tour-mini.dark { background: rgb(43 37 48 / .82); color: #fbf7f2; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 18px 40px -16px rgb(0 0 0 / .6); }
+.pw-tour-mini img { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.pw-tour-mini p { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.35; }
+.pw-tour-mini { flex-wrap: wrap; }
+.pw-tour-mini-actions { display: flex; gap: 8px; margin-left: auto; }
+.pw-tour-mini .pw-tour-btn { flex: 0 0 auto; }
+@media (max-width: 639px) {
+  .pw-tour-mini-actions { width: 100%; }
+  .pw-tour-mini-actions > .pw-tour-btn { flex: 1; }
+}
+.pw-tour-mini.dark .pw-tour-btn.soft { --btn-tint: rgb(255 255 255 / .1); --btn-fg: #fbf7f2; --btn-shadow: rgb(0 0 0 / .6); --gloss: .18; }
+.pw-tour-mini .pw-tour-btn { min-height: 44px; font-size: 15px; }
+@keyframes pw-tour-down { from { opacity: 0; transform: translate(-50%, -12px) } }
+
+/* folded: a small pill to come back to the tour */
+.pw-tour-pill {
+  position: fixed; z-index: 60; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 99px;
+  background: rgb(255 255 255 / .9); font-weight: 800; font-size: 14px; color: var(--color-ink); white-space: nowrap;
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(42 34 51 / .06), 0 10px 26px -10px rgb(31 26 38 / .45);
+}
+.pw-tour-pill.dark { background: rgb(43 37 48 / .82); color: #fbf7f2; }
+.pw-tour-pill img { width: 28px; height: 28px; object-fit: contain; }
+
+/* ---- coach marks ---- */
+.pw-tour-spot-layer { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+.pw-tour-spot { position: fixed; box-shadow: 0 0 0 9999px rgb(31 26 38 / .55), 0 0 0 3px rgb(179 157 255 / .9); transition: left 180ms, top 180ms, width 180ms, height 180ms; animation: pw-tour-fade 260ms ease-out both; }
+.pw-tour-tip {
+  position: fixed; pointer-events: auto; display: flex; gap: 10px; align-items: flex-start;
+  background: #fff; color: var(--color-ink); border-radius: 18px; padding: 12px 14px; font-size: 15px; line-height: 1.4;
+  box-shadow: 0 20px 50px -18px rgb(31 26 38 / .6), 0 0 0 1px rgb(42 34 51 / .06);
+}
+.pw-tour-tip b { font-weight: var(--font-weight-black, 800); }
+
+/* ---- the payout ---- */
+.pw-reward { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; align-content: center; gap: 14px; pointer-events: none; }
+.pw-reward-burst { position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, rgb(255 246 214 / .97), rgb(255 240 184 / .75) 26%, rgb(255 240 184 / .25) 46%, transparent 62%); animation: pw-reward-burst 2.6s ease-out both; }
+.pw-reward-piece { position: relative; filter: drop-shadow(0 18px 30px rgb(31 26 38 / .45)); animation: pw-reward-piece 2.6s cubic-bezier(.3, 1.3, .5, 1) both; }
+.pw-reward-extra { position: absolute; inset: 0; filter: drop-shadow(0 10px 18px rgb(31 26 38 / .35)); }
+.pw-reward-label { position: relative; text-align: center; color: var(--color-ink); background: #fff; border-radius: 18px; padding: 8px 20px 10px; box-shadow: 0 12px 30px -14px rgb(31 26 38 / .45), 0 0 0 1px rgb(201 164 92 / .35); animation: pw-reward-label 2.6s ease-out both; }
+@keyframes pw-reward-burst { 0% { opacity: 0 } 12% { opacity: 1 } 70% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes pw-reward-piece {
+  0% { opacity: 0; transform: scale(.3) rotate(-18deg) }
+  18% { opacity: 1; transform: scale(1.12) rotate(4deg) }
+  28% { transform: scale(1) rotate(0) }
+  72% { opacity: 1; transform: scale(1) translate(0, 0) }
+  100% { opacity: 0; transform: translate(min(36vw, 200px), -40vh) scale(.15) }
+}
+@keyframes pw-reward-label { 0%, 14% { opacity: 0; transform: translateY(8px) } 26%, 70% { opacity: 1; transform: none } 85%, 100% { opacity: 0 } }
+
+/* Settings › Updates: compact time fields (tap to edit; no picker icon eating the width) */
+.pw-time::-webkit-calendar-picker-indicator { display: none; }
+.pw-time::-webkit-datetime-edit { padding: 0; }
+
+/* ---- First day checklist on Today ---- */
+.pw-firstday { border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgb(42 34 51 / .06), 0 10px 30px -18px rgb(42 34 51 / .3); }
+.pw-firstday-track { height: 8px; border-radius: 99px; background: rgb(42 34 51 / .08); overflow: hidden; }
+.pw-firstday-track > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8b6fe6, #b39dff); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-reward-piece, .pw-reward-burst, .pw-reward-label { animation-name: pw-tour-fade; }
+  .pw-tour-in, .pw-tour-card.reveal .pw-tour-cta { animation-delay: 0s !important; }
+}

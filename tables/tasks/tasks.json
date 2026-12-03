@@ -1,0 +1,75 @@
+{
+  "name": "tasks",
+  "primary_key_column": "id",
+  "enable_rls": true,
+  "visibility": "POD",
+  "columns": [
+    {
+      "name": "title",
+      "type": "TEXT",
+      "max_length": 300
+    },
+    {
+      "name": "emoji",
+      "type": "TEXT",
+      "max_length": 16
+    },
+    {
+      "name": "hue",
+      "type": "TEXT",
+      "max_length": 16
+    },
+    {
+      "name": "day",
+      "type": "DATE"
+    },
+    {
+      "name": "start_min",
+      "type": "INTEGER"
+    },
+    {
+      "name": "minutes",
+      "type": "INTEGER"
+    },
+    {
+      "name": "subtasks",
+      "type": "JSON"
+    },
+    {
+      "name": "notes",
+      "type": "JSON"
+    },
+    {
+      "name": "done",
+      "type": "BOOLEAN"
+    },
+    {
+      "name": "status",
+      "type": "TEXT",
+      "max_length": 16
+    },
+    {
+      "name": "done_at",
+      "type": "DATETIME"
+    },
+    {
+      "name": "focused",
+      "type": "INTEGER"
+    },
+    {
+      "name": "assignee",
+      "type": "TEXT",
+      "max_length": 40,
+      "description": "Agent this task is handed to, e.g. researcher. Empty means it's yours."
+    },
+    {
+      "name": "brief",
+      "type": "TEXT",
+      "description": "What the agent should do: the task description it works from."
+    },
+    {
+      "name": "rank",
+      "type": "FLOAT"
+    }
+  ]
+}

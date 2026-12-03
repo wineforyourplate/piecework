@@ -1,0 +1,34 @@
+{
+  "name": "preferences",
+  "primary_key_column": "id",
+  "enable_rls": true,
+  "visibility": "POD",
+  "columns": [
+    {
+      "name": "tour",
+      "type": "JSON",
+      "description": "First-day tour: {v, status: new|on|closed|done, step, done[], skipped[], paid[], hideList, startedAt, endedAt, marks[]}"
+    },
+    {
+      "name": "skills",
+      "type": "JSON",
+      "description": "Skill names this person picked for the assistant to suggest, e.g. [\"slides\",\"inbox-triage\"]. Null until picked (all suggested)."
+    },
+    {
+      "name": "updates",
+      "type": "JSON",
+      "description": "Update preferences: {morning:{on,at}, evening:{on,at}, friday:{on,at}, helperBadge, onlyChanged, pauseAway, awayDays, channel}. Times are HH:MM in `timezone`."
+    },
+    {
+      "name": "timezone",
+      "type": "TEXT",
+      "max_length": 64,
+      "description": "IANA timezone of the person's last open, for sending updates at their local time"
+    },
+    {
+      "name": "last_open_at",
+      "type": "DATETIME",
+      "description": "Last time the person opened Piecework (for Pause when I'm away)"
+    }
+  ]
+}
